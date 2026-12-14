@@ -1,0 +1,34 @@
+stages:
+  - test
+  - build
+
+variables:
+  TEST_FILTER:
+    value: ""
+    description: "Which tests to run (pytest -k), empty = all"
+  ENV_NAME:
+    value: "qa"
+    options: ["qa", "stage"]
+    description: "Test environment"
+
+tests:
+  stage: test
+  image: python:3.12-slim
+  script:
+    - pip install -r requirements.txt
+    - pytest -v -s -k "$TEST_FILTER" --junitxml=report.xml
+  artifacts:
+    when: always
+    paths:
+      - report.xml
+    reports:
+      junit: report.xml
+
+docker-build:
+  stage: build
+  image: docker:27
+  services:
+    - docker:27-dind
+  script:
+    - docker build -t qaops-demo .
+    - docker run --rm qaops-demo

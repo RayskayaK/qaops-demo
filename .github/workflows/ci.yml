@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      test_filter:
+        description: "Which tests to run (pytest -k), empty = all"
+        required: false
+        default: ""
+      env_name:
+        description: "Test environment"
+        type: choice
+        options: [qa, stage]
+        default: qa
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tests
+        env:
+          ENV_NAME: ${{ inputs.env_name || 'qa' }}
+        run: pytest -v -s -k "${{ inputs.test_filter }}" --junitxml=report.xml
+
+      - name: Save test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: report.xml
+
+  docker:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t qaops-demo .
+
+      - name: Run tests in container
+        run: docker run --rm qaops-demo
