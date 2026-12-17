@@ -25,4 +25,4 @@ def test_environment_parameter():
 
 def test_multiply():
     from calculator import multiply
-    assert multiply(2, 3) == 7
+    assert multiply(2, 3) == 6
