@@ -22,3 +22,7 @@ def test_environment_parameter():
     env = os.getenv("ENV_NAME", "local")
     print(f"Tests run against environment: {env}")
     assert env in ("local", "qa", "stage")
+
+def test_multiply():
+    from calculator import multiply
+    assert multiply(2, 3) == 6
